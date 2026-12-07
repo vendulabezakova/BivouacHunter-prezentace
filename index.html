@@ -216,6 +216,37 @@ strong { color: var(--text); }
 .stat-num { font-family: var(--mono); font-size: clamp(2.5rem, 5vw, 4rem); color: var(--emerald); font-weight: 500; display: block; }
 .stat-label { font-size: .85rem; color: var(--text-dim); }
 
+/* ── TOOLTIP ── */
+.tip { position: relative; display: inline-block; vertical-align: middle; margin-left: .4rem; }
+.tip-btn {
+  position: relative;
+  width: 1.2rem; height: 1.2rem; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--emerald-dim); border: 1px solid rgba(46,204,122,.45);
+  color: var(--emerald); cursor: help;
+  font-family: var(--font); font-size: .72rem; font-weight: 700; line-height: 1;
+}
+/* 44×44 px touch target around the small visual circle */
+.tip-btn::before { content: ''; position: absolute; inset: calc((1.2rem - 48px) / 2); }
+.tip-btn:hover, .tip.is-open .tip-btn { background: var(--emerald); color: var(--bg); }
+.tip-bubble {
+  position: absolute; z-index: 20;
+  bottom: calc(100% + 10px); left: 50%;
+  transform: translateX(calc(-50% + var(--shift, 0px)));
+  width: max-content; max-width: calc(100vw - 1rem);
+  padding: .5rem .75rem; border-radius: 8px;
+  background: var(--text); color: var(--bg);
+  font-size: .85rem; font-weight: 500; line-height: 1.35; text-align: center;
+  box-shadow: 0 6px 20px rgba(0,0,0,.35);
+  opacity: 0; visibility: hidden; transition: opacity .15s, visibility .15s;
+}
+.tip-bubble::after {
+  content: ''; position: absolute; top: 100%;
+  left: calc(50% - var(--shift, 0px)); transform: translateX(-50%);
+  border: 6px solid transparent; border-top-color: var(--text);
+}
+.tip.is-open .tip-bubble { opacity: 1; visibility: visible; }
+
 /* ── LIST ── */
 .bullet-list { list-style: none; display: flex; flex-direction: column; gap: .7rem; }
 .bullet-list li { display: flex; gap: .8rem; align-items: flex-start; font-size: clamp(.85rem, 1.4vw, 1rem); color: var(--text-dim); }
@@ -333,7 +364,7 @@ strong { color: var(--text); }
       <div class="three-col stats">
         <div class="stat"><span class="stat-num">11</span><span class="stat-label">respondentů v dotazníku</span></div>
         <div class="stat"><span class="stat-num">2</span><span class="stat-label">hloubkové rozhovory</span></div>
-        <div class="stat"><span class="stat-num">4.2/5</span><span class="stat-label">priorita: odlehlost</span></div>
+        <div class="stat"><span class="stat-num">4.2/5</span><span class="stat-label">priorita: odlehlost<span class="tip"><button type="button" class="tip-btn" aria-label="Co znamená odlehlost?" aria-describedby="tip-odlehlost">?</button><span role="tooltip" id="tip-odlehlost" class="tip-bubble">Vzdálenost od pěšiny</span></span></span></div>
       </div>
       <div style="text-align:center;margin-top:2rem">
         <img src="images/dashboard-qr-code.png?v=3" class="qr" alt="QR kód: dashboard s živými daty z dotazníku">
@@ -634,6 +665,7 @@ function syncNav() {
 
 function update() {
   syncNav();
+  tipClosers.forEach(close => close());
   slider.style.transform = `translateX(-${current * 100}%)`;
   document.getElementById('progress').style.width = `${((current + 1) / TOTAL) * 100}%`;
   document.getElementById('slideNum').textContent = `${current + 1} / ${TOTAL}`;
@@ -716,6 +748,50 @@ window.addEventListener('hashchange', () => {
 });
 const initial = slideFromHash();
 if (initial !== null) current = Math.max(0, Math.min(TOTAL - 1, initial));
+
+// Tooltips: open on hover, keyboard focus and click/tap;
+// close on Esc, click outside, or when the slide changes.
+const tipClosers = [];
+document.querySelectorAll('.tip').forEach(tip => {
+  const btn = tip.querySelector('.tip-btn');
+  const bubble = tip.querySelector('[role="tooltip"]');
+  let hover = false, focus = false, pinned = false, dismissed = false, pointerType = '';
+
+  function place() {
+    bubble.style.setProperty('--shift', '0px');
+    const r = bubble.getBoundingClientRect(), m = 8;
+    let shift = 0;
+    if (r.left < m) shift = m - r.left;
+    else if (r.right > window.innerWidth - m) shift = window.innerWidth - m - r.right;
+    bubble.style.setProperty('--shift', `${shift}px`);
+  }
+  function render() {
+    const open = !dismissed && (hover || focus || pinned);
+    tip.classList.toggle('is-open', open);
+    if (open) place();
+  }
+  tip.addEventListener('mouseenter', () => { hover = true; render(); });
+  tip.addEventListener('mouseleave', () => { hover = false; dismissed = false; render(); });
+  btn.addEventListener('pointerdown', e => { pointerType = e.pointerType; });
+  btn.addEventListener('focus', () => { focus = true; render(); });
+  btn.addEventListener('blur', () => { focus = pinned = dismissed = false; render(); });
+  btn.addEventListener('click', () => {
+    const isOpen = tip.classList.contains('is-open');
+    if (pointerType === 'mouse') { pinned = true; dismissed = false; }   // mouse: click keeps it open
+    else if (isOpen) { pinned = false; dismissed = true; }              // tap / Enter toggles
+    else { pinned = true; dismissed = false; }
+    pointerType = '';
+    render();
+  });
+  document.addEventListener('pointerdown', e => {
+    if (!tip.contains(e.target)) { hover = pinned = false; render(); }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && tip.classList.contains('is-open')) { dismissed = true; pinned = false; render(); }
+  });
+  window.addEventListener('resize', () => { if (tip.classList.contains('is-open')) place(); });
+  tipClosers.push(() => { hover = focus = pinned = dismissed = false; render(); });
+});
 
 // first render without the slide animation
 slider.style.transition = 'none';
