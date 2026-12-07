@@ -89,6 +89,48 @@ img { max-width: 100%; }
   gap: 1rem; padding: .25rem 1rem;
 }
 
+/* ── SECTION NAV ── */
+.section-nav ol {
+  list-style: none; display: flex; gap: .1rem; position: relative;
+  padding: .25rem 1rem 0;
+  overflow-x: auto; scrollbar-width: none;
+  scroll-behavior: smooth;
+}
+.section-nav ol::-webkit-scrollbar { display: none; }
+/* safe centering: centred when it fits, scrollable from the first item when it doesn't */
+.section-nav li:first-child { margin-left: auto; }
+.section-nav li:last-child { margin-right: auto; }
+
+.section-nav button {
+  display: inline-grid; min-height: 44px; align-items: center;
+  padding: 0 .6rem;
+  background: none; border: none; cursor: pointer;
+  font-family: var(--font); font-size: .8rem; font-weight: 500;
+  color: var(--emerald2); white-space: nowrap;
+  text-decoration: underline 2px transparent; text-underline-offset: .5em;
+  transition: color .2s, text-decoration-color .2s;
+}
+/* reserve bold width so the active item doesn't shift its neighbours */
+.section-nav button::after {
+  content: attr(data-label); font-weight: 700;
+  height: 0; visibility: hidden; overflow: hidden;
+}
+.section-nav button:hover { color: var(--emerald); text-decoration-color: rgba(46,204,122,.35); }
+.section-nav button[aria-current="step"] {
+  color: var(--emerald); font-weight: 700;
+  text-decoration-color: var(--emerald);
+}
+
+@media(max-width:768px) {
+  .section-nav ol {
+    padding: .15rem .5rem 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 1.25rem, #000 calc(100% - 1.25rem), transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0, #000 1.25rem, #000 calc(100% - 1.25rem), transparent 100%);
+  }
+  .section-nav button { padding: 0 .5rem; font-size: .78rem; }
+  .deck-controls { padding: 0 .5rem; }
+}
+
 /* ── SLIDE NUMBER ── */
 .slide-num {
   font-family: var(--mono); font-size: .8rem;
@@ -254,7 +296,7 @@ strong { color: var(--text); }
 <div class="slider" id="slider">
 
   <!-- ══ SLIDE 1: TITULNÍ ══ -->
-<div class="slide" style="position:relative">
+<div class="slide" data-nav="Úvod" style="position:relative">
   <div style="position:absolute;inset:0;overflow:hidden">
     <img src="images/pexels-rivage-31505120.jpg" style="width:100%;height:100%;object-fit:cover;opacity:.25">
     <div style="position:absolute;inset:0;background:#1220199a"></div>
@@ -269,7 +311,7 @@ strong { color: var(--text); }
 </div>
 
   <!-- ══ SLIDE 2: PROBLÉM ══ -->
-  <div class="slide">
+  <div class="slide" data-nav="Problém">
     <div class="two-col slide-inner--wide">
       <div>
         <span class="section-label">Problém</span>
@@ -283,7 +325,7 @@ strong { color: var(--text); }
   </div>
 
   <!-- ══ SLIDE 3: VÝZKUM ══ -->
-  <div class="slide">
+  <div class="slide" data-nav="Výzkum">
     <div class="slide-inner">
       <span class="section-label">Výzkum</span>
       <h2>Data potvrdila,<br>že nejsem sama.</h2>
@@ -301,7 +343,7 @@ strong { color: var(--text); }
   </div>
 
   <!-- ══ SLIDE 4: ZJIŠTĚNÍ ══ -->
-  <div class="slide">
+  <div class="slide" data-nav="Zjištění">
     <div class="slide-inner">
       <span class="section-label">Hlavní zjištění</span>
       <h2>Co chybělo mně<br>a co ostatním.</h2>
@@ -321,7 +363,7 @@ strong { color: var(--text); }
   </div>
 
   <!-- ══ SLIDE 5: KONKURENCE ══ -->
-  <div class="slide">
+  <div class="slide" data-nav="Konkurence">
     <div class="slide-inner slide-inner--wide">
       <span class="section-label">Konkurence</span>
       <h2>Co jim chybí.</h2>
@@ -349,7 +391,7 @@ strong { color: var(--text); }
   </div>
 
   <!-- ══ SLIDE 6: PERSONA ══ -->
-  <div class="slide">
+  <div class="slide" data-nav="Persona">
     <div class="slide-inner">
       <span class="section-label">Persona</span>
       <h2>Adéla, 31 let<br>- sólo turistka</h2>
@@ -371,7 +413,7 @@ strong { color: var(--text); }
   </div>
 
 <!-- ══ SLIDE 7: ROZHODNUTÍ ══ -->
-  <div class="slide">
+  <div class="slide" data-nav="Rozhodnutí">
     <div class="two-col slide-inner--wide">
       <div>
         <span class="section-label">Klíčová rozhodnutí</span>
@@ -391,7 +433,7 @@ strong { color: var(--text); }
   </div>
 
   <!-- ══ SLIDE 8: WIREFRAMY ══ -->
-  <div class="slide">
+  <div class="slide" data-nav="Wireframy">
     <div class="slide-inner slide-inner--wide">
       <span class="section-label">Wireframy</span>
       <h2>Lo-fi prototyp klíčového flow.</h2>
@@ -419,7 +461,7 @@ strong { color: var(--text); }
   </div>
 
   <!-- ══ SLIDE 9: TESTOVÁNÍ ══ -->
-  <div class="slide">
+  <div class="slide" data-nav="Testování">
     <div class="slide-inner">
       <span class="section-label">Testování</span>
       <h2>3 uživatelé,<br>reálné scénáře.</h2>
@@ -445,7 +487,7 @@ strong { color: var(--text); }
   </div>
 
   <!-- ══ SLIDE 10: REÁLNÁ APPKA ══ -->
-  <div class="slide">
+  <div class="slide" data-nav="Reálná appka">
     <div class="slide-inner slide-inner--wide">
       <span class="section-label">Reálná appka</span>
       <h2>Z wireframu na produkci.</h2>
@@ -474,7 +516,7 @@ strong { color: var(--text); }
   </div>
 
   <!-- ══ SLIDE 11: VIZE ══ -->
-  <div class="slide">
+  <div class="slide" data-nav="Co dál">
     <div class="slide-inner">
       <span class="section-label">Co dál</span>
       <h2>Plány s appkou.</h2>
@@ -499,7 +541,7 @@ strong { color: var(--text); }
   </div>
 
   <!-- ══ SLIDE 12: REFLEXE ══ -->
-  <div class="slide">
+  <div class="slide" data-nav="Poučení">
     <div class="slide-inner">
       <span class="section-label">Co jsem se naučila</span>
       <h2>Lidé se stejným hobby<br>nemají stejné potřeby.</h2>
@@ -511,7 +553,7 @@ strong { color: var(--text); }
   </div>
 
   <!-- ══ SLIDE 13: ZÁVĚR ══ -->
-    <div class="slide">
+    <div class="slide" data-nav="Kontakt">
       <div class="slide-inner slide-inner--center">
         <h2>Děkuji za pozornost.</h2>
         <hr class="divider" style="margin:2rem auto;max-width:200px">
@@ -549,6 +591,7 @@ strong { color: var(--text); }
 <!-- Bottom bar: progress + controls -->
 <footer class="deck-bar">
   <div class="progress" aria-hidden="true"><div class="progress-bar" id="progress"></div></div>
+  <nav class="section-nav" aria-label="Sekce prezentace"><ol id="sectionNav"></ol></nav>
   <div class="deck-controls">
     <button type="button" class="nav-arrow nav-prev" id="btnPrev" aria-label="Předchozí slide">‹</button>
     <div class="slide-num" id="slideNum" aria-live="polite">1 / 13</div>
@@ -564,7 +607,33 @@ const btnPrev = document.getElementById('btnPrev');
 const btnNext = document.getElementById('btnNext');
 let current = 0;
 
+// Section nav, built from each slide's data-nav label
+const navList = document.getElementById('sectionNav');
+const navButtons = slides.map((slide, i) => {
+  const li = document.createElement('li');
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.textContent = btn.dataset.label = slide.dataset.nav || `Slide ${i + 1}`;
+  btn.addEventListener('click', () => goTo(i));
+  li.appendChild(btn);
+  navList.appendChild(li);
+  return btn;
+});
+
+function syncNav() {
+  navButtons.forEach((btn, i) => {
+    if (i === current) btn.setAttribute('aria-current', 'step');
+    else btn.removeAttribute('aria-current');
+  });
+  // keep the active item visible when the bar scrolls (mobile)
+  const active = navButtons[current].parentElement;
+  if (navList.scrollWidth > navList.clientWidth) {
+    navList.scrollLeft = active.offsetLeft - (navList.clientWidth - active.offsetWidth) / 2;
+  }
+}
+
 function update() {
+  syncNav();
   slider.style.transform = `translateX(-${current * 100}%)`;
   document.getElementById('progress').style.width = `${((current + 1) / TOTAL) * 100}%`;
   document.getElementById('slideNum').textContent = `${current + 1} / ${TOTAL}`;
