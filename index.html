@@ -322,6 +322,10 @@ strong { color: var(--text); }
 
 /* phone screens (Wireframy, Reálná appka): stay 3 in a row, small on mobile */
 .screens { grid-template-columns: repeat(3, 1fr); }
+/* desktop: size the row by the viewport height so the whole slide fits without scrolling */
+@media(min-width:769px) {
+  .screens { max-width: max(30rem, calc((100dvh - 27rem) * 27 / 16 + 12rem)); margin-inline: auto; }
+}
 @media(max-width:768px) {
   .screens { grid-template-columns: repeat(3, 1fr); gap: .6rem; }
   .screens .card { padding: .5rem; border-radius: 10px; }
