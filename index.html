@@ -22,22 +22,40 @@ html, body {
   font-family: var(--font); -webkit-font-smoothing: antialiased;
 }
 
-/* ── SLIDER ── */
+body {
+  display: flex; flex-direction: column;
+  height: 100vh; height: 100dvh;
+  overflow-wrap: break-word;
+}
+
+img { max-width: 100%; }
+
+/* ── VIEWPORT + SLIDER ── */
+.viewport {
+  flex: 1 1 auto; min-height: 0;
+  position: relative; overflow: hidden;
+}
+
 .slider {
   display: flex;
-  width: calc(100vw * 13);
-  height: 100vh;
+  height: 100%;
   transition: transform .45s cubic-bezier(.77,0,.175,1);
 }
 
 .slide {
-  width: 100vw; height: 100vh; flex-shrink: 0;
-  display: flex; align-items: center; justify-content: center;
-  padding: 4rem 6rem;
-  position: relative; overflow: hidden;
+  flex: 0 0 100%; width: 100%; height: 100%;
+  display: flex; flex-direction: column;
+  padding: clamp(1.5rem, 5vh, 4rem) clamp(1rem, 6vw, 6rem);
+  position: relative;
+  overflow-x: hidden; overflow-y: auto;
+  overscroll-behavior: contain;
 }
+/* "safe" centering: content that doesn't fit is scrollable, never clipped at the top */
+.slide > * { margin: auto; }
 
-@media(max-width:768px) { .slide { padding: 3rem 2rem; } }
+@media (prefers-reduced-motion: reduce) {
+  .slider { transition: none; }
+}
 
 /* alternating backgrounds */
 .slide:nth-child(odd)  { background: var(--bg); }
@@ -45,30 +63,97 @@ html, body {
 .slide:first-child     { background: var(--bg3); }
 .slide:last-child      { background: var(--bg3); }
 
-/* ── PROGRESS BAR ── */
+/* ── SCREEN-READER ONLY TEXT ── */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ── FOCUS ── */
+:focus-visible {
+  outline: 2px solid var(--emerald);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ── BOTTOM BAR (progress + controls) ── */
+.deck-bar {
+  flex: 0 0 auto;
+  background: var(--bg3);
+  border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.progress { height: 3px; background: rgba(46,204,122,.08); }
 .progress-bar {
-  position: fixed; bottom: 0; left: 0;
-  height: 3px; background: var(--emerald);
-  transition: width .45s ease; z-index: 99;
+  height: 100%; width: 0; background: var(--emerald);
+  transition: width .45s ease;
+}
+
+.deck-controls {
+  display: flex; align-items: center; justify-content: center;
+  gap: 1rem; padding: .25rem 1rem;
+}
+
+/* ── SECTION NAV ── */
+.section-nav ol {
+  list-style: none; display: flex; gap: .1rem; position: relative;
+  padding: .25rem 1rem 0;
+  overflow-x: auto; scrollbar-width: none;
+  scroll-behavior: smooth;
+}
+.section-nav ol::-webkit-scrollbar { display: none; }
+/* safe centering: centred when it fits, scrollable from the first item when it doesn't */
+.section-nav li:first-child { margin-left: auto; }
+.section-nav li:last-child { margin-right: auto; }
+
+.section-nav button {
+  display: inline-grid; min-height: 44px; align-items: center;
+  padding: 0 .6rem;
+  background: none; border: none; cursor: pointer;
+  font-family: var(--font); font-size: .8rem; font-weight: 500;
+  color: var(--emerald2); white-space: nowrap;
+  text-decoration: underline 2px transparent; text-underline-offset: .5em;
+  transition: color .2s, text-decoration-color .2s;
+}
+/* reserve bold width so the active item doesn't shift its neighbours */
+.section-nav button::after {
+  content: attr(data-label); font-weight: 700;
+  height: 0; visibility: hidden; overflow: hidden;
+}
+.section-nav button:hover { color: var(--emerald); text-decoration-color: rgba(46,204,122,.35); }
+.section-nav button[aria-current="step"] {
+  color: var(--emerald); font-weight: 700;
+  text-decoration-color: var(--emerald);
+}
+
+@media(max-width:768px) {
+  .section-nav ol {
+    padding: .15rem .5rem 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 1.25rem, #000 calc(100% - 1.25rem), transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0, #000 1.25rem, #000 calc(100% - 1.25rem), transparent 100%);
+  }
+  .section-nav button { padding: 0 .5rem; font-size: .78rem; }
+  .deck-controls { padding: 0 .5rem; }
 }
 
 /* ── SLIDE NUMBER ── */
 .slide-num {
-  position: fixed; bottom: 1rem; right: 1.5rem;
-  font-family: var(--mono); font-size: .72rem;
-  color: var(--text-dim); z-index: 99;
+  font-family: var(--mono); font-size: .8rem;
+  color: var(--text-dim); min-width: 4.5em; text-align: center;
 }
 
 /* ── NAV ARROWS ── */
 .nav-arrow {
-  position: fixed; top: 50%; transform: translateY(-50%);
-  background: none; border: none; cursor: pointer;
-  color: var(--text-dim); font-size: 2rem; padding: 1rem;
-  transition: color .2s; z-index: 99; opacity: .4;
+  min-width: 44px; min-height: 44px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: none; border: 1px solid transparent; border-radius: 10px;
+  cursor: pointer; color: var(--text-dim);
+  font-family: var(--font); font-size: 1.8rem; line-height: 1;
+  transition: color .2s, border-color .2s;
 }
-.nav-arrow:hover { color: var(--emerald); opacity: 1; }
-.nav-prev { left: .5rem; }
-.nav-next { right: .5rem; }
+.nav-arrow:hover:not(:disabled) { color: var(--emerald); border-color: var(--border); }
+.nav-arrow:disabled { opacity: .3; cursor: default; }
 
 /* ── BADGE ── */
 .badge {
@@ -137,10 +222,41 @@ strong { color: var(--text); }
 .stat-num { font-family: var(--mono); font-size: clamp(2.5rem, 5vw, 4rem); color: var(--emerald); font-weight: 500; display: block; }
 .stat-label { font-size: .85rem; color: var(--text-dim); }
 
+/* ── TOOLTIP ── */
+.tip { position: relative; display: inline-block; vertical-align: middle; margin-left: .4rem; }
+.tip-btn {
+  position: relative;
+  width: 1.2rem; height: 1.2rem; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--emerald-dim); border: 1px solid rgba(46,204,122,.45);
+  color: var(--emerald); cursor: help;
+  font-family: var(--font); font-size: .72rem; font-weight: 700; line-height: 1;
+}
+/* 44×44 px touch target around the small visual circle */
+.tip-btn::before { content: ''; position: absolute; inset: calc((1.2rem - 48px) / 2); }
+.tip-btn:hover, .tip.is-open .tip-btn { background: var(--emerald); color: var(--bg); }
+.tip-bubble {
+  position: absolute; z-index: 20;
+  bottom: calc(100% + 10px); left: 50%;
+  transform: translateX(calc(-50% + var(--shift, 0px)));
+  width: max-content; max-width: calc(100vw - 1rem);
+  padding: .5rem .75rem; border-radius: 8px;
+  background: var(--text); color: var(--bg);
+  font-size: .85rem; font-weight: 500; line-height: 1.35; text-align: center;
+  box-shadow: 0 6px 20px rgba(0,0,0,.35);
+  opacity: 0; visibility: hidden; transition: opacity .15s, visibility .15s;
+}
+.tip-bubble::after {
+  content: ''; position: absolute; top: 100%;
+  left: calc(50% - var(--shift, 0px)); transform: translateX(-50%);
+  border: 6px solid transparent; border-top-color: var(--text);
+}
+.tip.is-open .tip-bubble { opacity: 1; visibility: visible; }
+
 /* ── LIST ── */
 .bullet-list { list-style: none; display: flex; flex-direction: column; gap: .7rem; }
 .bullet-list li { display: flex; gap: .8rem; align-items: flex-start; font-size: clamp(.85rem, 1.4vw, 1rem); color: var(--text-dim); }
-.bullet-list li::before { content: '→'; color: var(--emerald); flex-shrink: 0; margin-top: .1rem; }
+.bullet-list li::before { content: '→'; content: '→' / ''; color: var(--emerald); flex-shrink: 0; margin-top: .1rem; }
 
 /* ── SECTION LABEL ── */
 .section-label {
@@ -159,6 +275,22 @@ strong { color: var(--text); }
   text-underline-offset: .2em; font-size: .9rem;
 }
 
+.link:hover { text-decoration-color: var(--emerald); }
+.study-more { margin-top: 1.25rem; }
+.study-more .link { display: inline-flex; align-items: center; gap: .3rem; min-height: 44px; }
+
+/* ── CTA BUTTON ── */
+.btn-cta {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 48px; padding: .75rem 1.5rem; border-radius: 12px;
+  background: var(--emerald); color: var(--bg);
+  font-family: var(--font); font-size: 1rem; font-weight: 700;
+  text-decoration: none; max-width: 100%;
+  transition: background .2s, transform .2s;
+}
+.btn-cta:hover { background: #4fdc93; transform: translateY(-1px); }
+.btn-cta:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+
 /* ── PHOTO ── */
 .slide-photo {
   width: 100%; height: 100%;
@@ -169,16 +301,95 @@ strong { color: var(--text); }
   border-radius: 14px; overflow: hidden;
   background: var(--card); border: 1px solid var(--border);
 }
+
+/* side photo in two-column slides (Problém, Rozhodnutí) */
+.side-photo {
+  height: 70vh; border-radius: 14px; overflow: hidden;
+}
+.side-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@media(max-width:768px) {
+  .side-photo { height: auto; aspect-ratio: 4/3; max-height: 45vh; }
+}
+
+/* stats row (Výzkum) */
+.stats { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+
+/* QR codes */
+.qr {
+  width: clamp(120px, 36vw, 170px); height: auto; aspect-ratio: 1;
+  border-radius: 14px; display: block; margin: 0 auto;
+}
+
+/* phone screens (Wireframy, Reálná appka): stay 3 in a row, small on mobile */
+.screens { grid-template-columns: repeat(3, 1fr); }
+/* desktop: size the row by the viewport height so the whole slide fits without scrolling */
+@media(min-width:769px) {
+  .screens { max-width: max(30rem, calc((100dvh - 27rem) * 27 / 16 + 12rem)); margin-inline: auto; }
+}
+@media(max-width:768px) {
+  .screens { grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+  .screens .card { padding: .5rem; border-radius: 10px; }
+  .screens .card p { font-size: .72rem !important; line-height: 1.35; }
+}
+
+/* zoomable screens + lightbox */
+.zoom-btn {
+  display: block; width: 100%; height: 100%; padding: 0; position: relative;
+  background: none; border: 0; cursor: zoom-in; color: inherit;
+}
+.zoom-btn::after {
+  content: '⤢'; content: '⤢' / '';
+  position: absolute; right: .35rem; bottom: .35rem;
+  width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(13,26,20,.8); color: var(--emerald); font-size: .9rem;
+  border: 1px solid var(--border);
+}
+.lightbox {
+  margin: auto; padding: 0; border: 0; background: transparent;
+  max-width: 100vw; max-height: 100dvh; overflow: visible;
+}
+.lightbox::backdrop { background: rgba(5,10,8,.92); }
+.lightbox figure {
+  display: flex; flex-direction: column; align-items: center; gap: .6rem;
+  padding: 3.5rem 1rem 1rem;
+}
+.lightbox img {
+  max-width: min(92vw, 460px); max-height: calc(100dvh - 7rem);
+  width: auto; height: auto; border-radius: 12px; display: block;
+}
+.lightbox figcaption { color: var(--text-dim); font-size: .85rem; text-align: center; }
+.lightbox-close {
+  position: fixed; top: .5rem; right: .5rem;
+  width: 44px; height: 44px; border-radius: 50%;
+  background: var(--card); color: var(--text); border: 1px solid var(--border);
+  font-size: 1.1rem; cursor: pointer;
+}
+
+/* contact card (Závěr) */
+.contact-card {
+  display: inline-flex; align-items: center; gap: 1.5rem;
+  padding: 1.5rem 2rem; margin-top: 1rem; margin-bottom: 1.5rem;
+  max-width: 100%;
+}
+.contact-links { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: center; }
+.contact-links a { min-height: 44px; }
+@media(max-width:600px) {
+  .contact-card { flex-direction: column; text-align: center; padding: 1.25rem; gap: 1rem; }
+  .contact-card > div:last-child { text-align: center !important; }
+  .contact-links { flex-direction: column; gap: 0; }
+}
 </style>
 </head>
 <body>
 
+<main class="viewport">
 <div class="slider" id="slider">
 
   <!-- ══ SLIDE 1: TITULNÍ ══ -->
-<div class="slide" style="position:relative">
+<div class="slide" data-nav="Úvod" style="position:relative">
   <div style="position:absolute;inset:0;overflow:hidden">
-    <img src="images/pexels-rivage-31505120.jpg" style="width:100%;height:100%;object-fit:cover;opacity:.25">
+    <img src="images/pexels-rivage-31505120.jpg" alt="" style="width:100%;height:100%;object-fit:cover;opacity:.25">
     <div style="position:absolute;inset:0;background:#1220199a"></div>
   </div>
   <div class="slide-inner slide-inner--center" style="position:relative;z-index:2">
@@ -191,41 +402,40 @@ strong { color: var(--text); }
 </div>
 
   <!-- ══ SLIDE 2: PROBLÉM ══ -->
-  <div class="slide">
+  <div class="slide" data-nav="Problém">
     <div class="two-col slide-inner--wide">
       <div>
         <span class="section-label">Problém</span>
         <h2>Unavená, ve tmě,<br>na špatném místě.</h2>
         <p style="font-size:1.1rem;margin-top:1.5rem">Říkala jsem si, že musí existovat appka, která tohle řeší. Neexistovala. <strong>Tak jsem se do ní pustila.</strong></p>
       </div>
-      <div style="height:70vh;border-radius:14px;overflow:hidden">
-        <img src="images/bivak.jpg" style="width:100%;height:100%;object-fit:cover; opacity:.75">
-       </div>
+      <div class="side-photo">
+        <img src="images/bivak.jpg" alt="Nocležiště v lese: spacák v bivakovacím vaku na holé zemi, batoh opřený o břízu, trekové hole a oblečení sušící se na stromě" style="opacity:.75">
+      </div>
     </div>
   </div>
 
   <!-- ══ SLIDE 3: VÝZKUM ══ -->
-  <div class="slide">
+  <div class="slide" data-nav="Výzkum">
     <div class="slide-inner">
       <span class="section-label">Výzkum</span>
       <h2>Data potvrdila,<br>že nejsem sama.</h2>
       <p style="margin-bottom:2rem">Dotazník mi vyplnilo 11 aktivních turistů, kteří mají větší či menší zkušenosti se spaním pod širákem.</p>
-      <div class="three-col">
+      <div class="three-col stats">
         <div class="stat"><span class="stat-num">11</span><span class="stat-label">respondentů v dotazníku</span></div>
         <div class="stat"><span class="stat-num">2</span><span class="stat-label">hloubkové rozhovory</span></div>
-        <div class="stat"><span class="stat-num">4.2/5</span><span class="stat-label">priorita: odlehlost</span></div>
+        <div class="stat"><span class="stat-num">4,2/5</span><span class="stat-label">priorita: odlehlost<span class="tip"><button type="button" class="tip-btn" aria-label="Co znamená odlehlost?" aria-describedby="tip-odlehlost">?</button><span role="tooltip" id="tip-odlehlost" class="tip-bubble">Vzdálenost od pěšiny</span></span></span></div>
       </div>
       <div style="text-align:center;margin-top:2rem">
-        <div style="width:160px;height:160px;display:inline-flex;align-items:center;justify-content:center">
-  <img src="images/dashboard-qr-code.png?v=3" style="width:170px;height:170px;border-radius:14px;">
-</div>
+        <img src="images/dashboard-qr-code.png?v=3" class="qr" alt="QR kód: dashboard s živými daty z dotazníku">
         <p style="font-size:.78rem;margin-top:.6rem;color:var(--text-dim)">Živá data z dotazníku</p>
       </div>
+      <p class="study-more" style="text-align:center"><a class="link" href="https://vendulabezakova.github.io/BivouacHunter-CaseStudy/#vyzkum" target="_blank" rel="noopener">Více v případové studii<span class="sr-only">: výzkum</span> <span aria-hidden="true">↗</span><span class="sr-only"> (otevře se v nové záložce)</span></a></p>
     </div>
   </div>
 
   <!-- ══ SLIDE 4: ZJIŠTĚNÍ ══ -->
-  <div class="slide">
+  <div class="slide" data-nav="Zjištění">
     <div class="slide-inner">
       <span class="section-label">Hlavní zjištění</span>
       <h2>Co chybělo mně<br>a co ostatním.</h2>
@@ -245,7 +455,7 @@ strong { color: var(--text); }
   </div>
 
   <!-- ══ SLIDE 5: KONKURENCE ══ -->
-  <div class="slide">
+  <div class="slide" data-nav="Konkurence">
     <div class="slide-inner slide-inner--wide">
       <span class="section-label">Konkurence</span>
       <h2>Co jim chybí.</h2>
@@ -273,7 +483,7 @@ strong { color: var(--text); }
   </div>
 
   <!-- ══ SLIDE 6: PERSONA ══ -->
-  <div class="slide">
+  <div class="slide" data-nav="Persona">
     <div class="slide-inner">
       <span class="section-label">Persona</span>
       <h2>Adéla, 31 let<br>- sólo turistka</h2>
@@ -295,7 +505,7 @@ strong { color: var(--text); }
   </div>
 
 <!-- ══ SLIDE 7: ROZHODNUTÍ ══ -->
-  <div class="slide">
+  <div class="slide" data-nav="Rozhodnutí">
     <div class="two-col slide-inner--wide">
       <div>
         <span class="section-label">Klíčová rozhodnutí</span>
@@ -307,34 +517,35 @@ strong { color: var(--text); }
           <li><div><strong>SOS jako rychlá akce</strong><br>jedním kliknutím na výrazný červený button.</div></li>
           <li><div><strong>Tmavé UI</strong><br>pro diskrétní hledání místa za tmy.</div></li>
         </ul>
+        <p class="study-more"><a class="link" href="https://vendulabezakova.github.io/BivouacHunter-CaseStudy/#rozhodnuti" target="_blank" rel="noopener">Více v případové studii<span class="sr-only">: klíčová rozhodnutí</span> <span aria-hidden="true">↗</span><span class="sr-only"> (otevře se v nové záložce)</span></a></p>
       </div>
-      <div style="height:70vh;border-radius:14px;overflow:hidden">
-        <img src="images/bivak-3.jpg" style="width:100%;height:100%;object-fit:cover">
+      <div class="side-photo">
+        <img src="images/bivak-3.jpg" alt="Večeře na skále při západu slunce: karimatka, jídlo v alobalu a termoska, v pozadí smrkový les">
       </div>
     </div>
   </div>
 
   <!-- ══ SLIDE 8: WIREFRAMY ══ -->
-  <div class="slide">
+  <div class="slide" data-nav="Wireframy">
     <div class="slide-inner slide-inner--wide">
       <span class="section-label">Wireframy</span>
       <h2>Lo-fi prototyp klíčového flow.</h2>
-      <div class="three-col" style="margin-top:2rem">
+      <div class="three-col screens" style="margin-top:2rem">
         <div class="card" style="text-align:center">
           <div class="photo-wrap" style="aspect-ratio:9/16">
-            <img src="images/wireframe-onboarding.png" alt="Onboarding wireframe" class="slide-photo">
+            <img src="images/wireframe-onboarding.png" alt="Wireframe onboardingu: nadpis „Najdi své místo pod hvězdami“, tři výhody (spoty z terénu, počasí v místě, offline přístup) a tlačítko Začít zdarma" class="slide-photo">
           </div>
           <p style="margin-top:.8rem;font-size:.85rem">Onboarding</p>
         </div>
         <div class="card" style="text-align:center">
           <div class="photo-wrap" style="aspect-ratio:9/16">
-            <img src="images/wireframe-mapa.png" alt="Mapa wireframe" class="slide-photo">
+            <img src="images/wireframe-mapa.png" alt="Wireframe mapy: turistická mapa s barevnými značkami spotů, tlačítka Vrstvy a SOS, dole filtry (sklon, orientace, od pěšiny, pramen, přístřešek, podmínky bivaku)" class="slide-photo">
           </div>
           <p style="margin-top:.8rem;font-size:.85rem">Mapa + filtr dole pro palec</p>
         </div>
         <div class="card" style="text-align:center">
           <div class="photo-wrap" style="aspect-ratio:9/16">
-            <img src="images/wireframe-detail-mista.png" alt="Detail spotu wireframe" class="slide-photo">
+            <img src="images/wireframe-detail-mista.png" alt="Wireframe detailu spotu: souřadnice, nadmořská výška, sklon, orientace svahu, vzdálenost od pěšiny a pramene, hodinová předpověď počasí, podmínky bivaku a tlačítka Uložit a Navštíveno" class="slide-photo">
           </div>
           <p style="margin-top:.8rem;font-size:.85rem">Detail spotu</p>
         </div>
@@ -343,7 +554,7 @@ strong { color: var(--text); }
   </div>
 
   <!-- ══ SLIDE 9: TESTOVÁNÍ ══ -->
-  <div class="slide">
+  <div class="slide" data-nav="Testování">
     <div class="slide-inner">
       <span class="section-label">Testování</span>
       <h2>3 uživatelé,<br>reálné scénáře.</h2>
@@ -365,31 +576,32 @@ strong { color: var(--text); }
           </ul>
         </div>
       </div>
+      <p class="study-more"><a class="link" href="https://vendulabezakova.github.io/BivouacHunter-CaseStudy/#testovani" target="_blank" rel="noopener">Více v případové studii<span class="sr-only">: testování</span> <span aria-hidden="true">↗</span><span class="sr-only"> (otevře se v nové záložce)</span></a></p>
     </div>
   </div>
 
   <!-- ══ SLIDE 10: REÁLNÁ APPKA ══ -->
-  <div class="slide">
+  <div class="slide" data-nav="Reálná appka">
     <div class="slide-inner slide-inner--wide">
       <span class="section-label">Reálná appka</span>
       <h2>Z wireframu na produkci.</h2>
       <p style="margin-bottom:2rem">Na základě kurzu jsem začala stavět reálnou appku v Djangu - webovém frameworku pro Python.</p>
-      <div class="three-col">
+      <div class="three-col screens">
         <div class="card" style="text-align:center">
           <div class="photo-wrap" style="aspect-ratio:9/16">
-            <img src="images/appka-onboarding.png" alt="Onboarding appka" class="slide-photo">
+            <img src="images/appka-onboarding.png" alt="Screenshot appky, onboarding: tmavá fotka hor, nadpis „Najdi své místo pod hvězdami.“, tři výhody a oranžové tlačítko Začít zdarma" class="slide-photo">
           </div>
           <p style="margin-top:.8rem;font-size:.85rem">Onboarding</p>
         </div>
         <div class="card" style="text-align:center">
           <div class="photo-wrap" style="aspect-ratio:9/16">
-            <img src="images/appka-mapa.png" alt="Mapa appka" class="slide-photo">
+            <img src="images/appka-mapa.png" alt="Screenshot appky, mapa: podklad Mapy.cz se zelenými kruhy spotů a otevřeným panelem filtrů (zdroj vody, přístřešek, od pěšiny, sklon, orientace svahu, podmínky bivaku)" class="slide-photo">
           </div>
           <p style="margin-top:.8rem;font-size:.85rem">Mapa + filtr</p>
         </div>
         <div class="card" style="text-align:center">
           <div class="photo-wrap" style="aspect-ratio:9/16">
-            <img src="images/appka-detail-mista.png" alt="Detail spotu appka" class="slide-photo">
+            <img src="images/appka-detail-mista.png" alt="Screenshot appky, detail spotu: skóre Ideální, nadmořská výška, sklon, orientace, vzdálenost od pěšiny a pramene a podmínky bivaku v CHKO Jeseníky" class="slide-photo">
           </div>
           <p style="margin-top:.8rem;font-size:.85rem">Detail spotu + legislativa</p>
         </div>
@@ -398,7 +610,7 @@ strong { color: var(--text); }
   </div>
 
   <!-- ══ SLIDE 11: VIZE ══ -->
-  <div class="slide">
+  <div class="slide" data-nav="Co dál">
     <div class="slide-inner">
       <span class="section-label">Co dál</span>
       <h2>Plány s appkou.</h2>
@@ -423,7 +635,7 @@ strong { color: var(--text); }
   </div>
 
   <!-- ══ SLIDE 12: REFLEXE ══ -->
-  <div class="slide">
+  <div class="slide" data-nav="Poučení">
     <div class="slide-inner">
       <span class="section-label">Co jsem se naučila</span>
       <h2>Lidé se stejným hobby<br>nemají stejné potřeby.</h2>
@@ -435,81 +647,265 @@ strong { color: var(--text); }
   </div>
 
   <!-- ══ SLIDE 13: ZÁVĚR ══ -->
-    <div class="slide">
+    <div class="slide" data-nav="Kontakt">
       <div class="slide-inner slide-inner--center">
         <h2>Děkuji za pozornost.</h2>
         <hr class="divider" style="margin:2rem auto;max-width:200px">
-        <div class="card" style="display:inline-flex;align-items:center;gap:1.5rem;padding:1.5rem 2rem;margin-top:1rem;margin-bottom:1.5rem">
-          <div style="width:72px;height:72px;border-radius:50%;background:var(--emerald-dim);border:2px solid rgba(46,204,122,.3);background-image:url('images/vbezakova.png');background-size:cover;background-position:center;flex-shrink:0"></div>
+        <div class="card contact-card">
+          <div role="img" aria-label="Portrétní fotka Venduly Bezákové" style="width:72px;height:72px;border-radius:50%;background:var(--emerald-dim);border:2px solid rgba(46,204,122,.3);background-image:url('images/vbezakova.png');background-size:cover;background-position:center;flex-shrink:0"></div>
           <div style="text-align:left">
             <p style="color:var(--text);font-weight:600;font-size:1.1rem;margin:0">Vendula Bezáková</p>
             <p style="font-family:var(--mono);font-size:.8rem;color:var(--emerald);margin:.2rem 0 .8rem">webmaster</p>
-            <div style="display:flex;gap:1rem;align-items:center">
-              <a href="https://github.com/vendulabezakova" target="_blank" style="display:flex;align-items:center;gap:.4rem;text-decoration:none;color:var(--text-dim);font-size:.85rem">
-                <img src="images/github-svgrepo-com.svg" style="width:18px;height:18px;filter:invert(60%) sepia(50%) saturate(400%) hue-rotate(100deg) brightness(110%)">
-                @vendulabezakova
+            <div class="contact-links">
+              <a href="https://github.com/vendulabezakova" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:.4rem;text-decoration:none;color:var(--text-dim);font-size:.85rem">
+                <img src="images/github-svgrepo-com.svg" alt="" style="width:18px;height:18px;filter:invert(60%) sepia(50%) saturate(400%) hue-rotate(100deg) brightness(110%)">
+                @vendulabezakova<span class="sr-only"> (otevře se v nové záložce)</span>
               </a>
-              <a href="https://www.linkedin.com/in/vendulabezakova" target="_blank" style="display:flex;align-items:center;gap:.4rem;text-decoration:none;color:var(--text-dim);font-size:.85rem">
-                <img src="images/linkedin-svgrepo-com.svg" style="width:18px;height:18px;filter:invert(60%) sepia(50%) saturate(400%) hue-rotate(100deg) brightness(110%)">
-                Vendula Bezáková
+              <a href="https://www.linkedin.com/in/vendulabezakova" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:.4rem;text-decoration:none;color:var(--text-dim);font-size:.85rem">
+                <img src="images/linkedin-svgrepo-com.svg" alt="" style="width:18px;height:18px;filter:invert(60%) sepia(50%) saturate(400%) hue-rotate(100deg) brightness(110%)">
+                Vendula Bezáková<span class="sr-only"> (otevře se v nové záložce)</span>
               </a>
-              <a href="https://www.instagram.com/phantasmagoria6/" target="_blank" style="display:flex;align-items:center;gap:.4rem;text-decoration:none;color:var(--text-dim);font-size:.85rem">
-                <img src="images/instagram-svgrepo-com.svg" style="width:18px;height:18px;filter:invert(60%) sepia(50%) saturate(400%) hue-rotate(100deg) brightness(110%)">
-                @phantasmagoria6
+              <a href="https://www.instagram.com/phantasmagoria6/" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:.4rem;text-decoration:none;color:var(--text-dim);font-size:.85rem">
+                <img src="images/instagram-svgrepo-com.svg" alt="" style="width:18px;height:18px;filter:invert(60%) sepia(50%) saturate(400%) hue-rotate(100deg) brightness(110%)">
+                @phantasmagoria6<span class="sr-only"> (otevře se v nové záložce)</span>
               </a>
             </div>
           </div>
         </div>
+        <div style="margin-bottom:1.75rem">
+          <a class="btn-cta" href="https://vendulabezakova.github.io/BivouacHunter-CaseStudy/" target="_blank" rel="noopener">Přečíst celou případovou studii <span aria-hidden="true">↗</span><span class="sr-only"> (otevře se v nové záložce)</span></a>
+        </div>
         <div style="text-align:center;margin-top:.5rem">
-          <img src="images/dotaznik-qr-code.png?v=2" style="width:170px;height:170px;border-radius:14px;">
+          <img src="images/dotaznik-qr-code.png?v=2" class="qr" alt="QR kód: dotazník">
           <p style="font-size:.75rem;margin-top:.5rem;color:var(--text-dim)">Vyplň dotazník</p>
         </div>
       </div>
     </div>
 
 </div>
+</main>
 
-<!-- Progress bar -->
-<div class="progress-bar" id="progress"></div>
+<!-- Zoomed screen (wireframes, app screenshots) -->
+<dialog class="lightbox" id="lightbox" aria-label="Zvětšený náhled">
+  <button type="button" class="lightbox-close" aria-label="Zavřít náhled">✕</button>
+  <figure>
+    <img alt="">
+    <figcaption></figcaption>
+  </figure>
+</dialog>
 
-<!-- Slide number -->
-<div class="slide-num" id="slideNum">1 / 13</div>
-
-<!-- Nav arrows -->
-<button class="nav-arrow nav-prev" id="btnPrev" onclick="go(-1)">‹</button>
-<button class="nav-arrow nav-next" id="btnNext" onclick="go(1)">›</button>
+<!-- Bottom bar: progress + controls -->
+<footer class="deck-bar">
+  <div class="progress" aria-hidden="true"><div class="progress-bar" id="progress"></div></div>
+  <nav class="section-nav" aria-label="Sekce prezentace"><ol id="sectionNav"></ol></nav>
+  <div class="deck-controls">
+    <button type="button" class="nav-arrow nav-prev" id="btnPrev" aria-label="Předchozí slide">‹</button>
+    <div class="slide-num" id="slideNum" aria-live="polite">1 / 13</div>
+    <button type="button" class="nav-arrow nav-next" id="btnNext" aria-label="Další slide">›</button>
+  </div>
+</footer>
 
 <script>
-const TOTAL = 13;
+const slider = document.getElementById('slider');
+const slides = Array.from(slider.querySelectorAll(':scope > .slide'));
+const TOTAL = slides.length;
+const btnPrev = document.getElementById('btnPrev');
+const btnNext = document.getElementById('btnNext');
 let current = 0;
 
-function update() {
-  document.getElementById('slider').style.transform = `translateX(-${current * 100}vw)`;
-  document.getElementById('progress').style.width = `${((current + 1) / TOTAL) * 100}%`;
-  document.getElementById('slideNum').textContent = `${current + 1} / ${TOTAL}`;
-  document.getElementById('btnPrev').style.opacity = current === 0 ? '0.1' : '0.4';
-  document.getElementById('btnNext').style.opacity = current === TOTAL - 1 ? '0.1' : '0.4';
+// Section nav, built from each slide's data-nav label
+const navList = document.getElementById('sectionNav');
+const navButtons = slides.map((slide, i) => {
+  const li = document.createElement('li');
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.textContent = btn.dataset.label = slide.dataset.nav || `Slide ${i + 1}`;
+  btn.addEventListener('click', () => goTo(i));
+  li.appendChild(btn);
+  navList.appendChild(li);
+  return btn;
+});
+
+function syncNav(instant = false) {
+  navButtons.forEach((btn, i) => {
+    if (i === current) btn.setAttribute('aria-current', 'step');
+    else btn.removeAttribute('aria-current');
+  });
+  // keep the active item visible when the bar scrolls (mobile)
+  const active = navButtons[current].parentElement;
+  if (navList.scrollWidth > navList.clientWidth) {
+    navList.scrollTo({
+      left: active.offsetLeft - (navList.clientWidth - active.offsetWidth) / 2,
+      behavior: instant ? 'instant' : 'smooth',
+    });
+  }
 }
 
-function go(dir) {
-  current = Math.max(0, Math.min(TOTAL - 1, current + dir));
+function update() {
+  syncNav();
+  tipClosers.forEach(close => close());
+  slider.style.transform = `translateX(-${current * 100}%)`;
+  document.getElementById('progress').style.width = `${((current + 1) / TOTAL) * 100}%`;
+  document.getElementById('slideNum').textContent = `${current + 1} / ${TOTAL}`;
+  // don't lose keyboard focus when the focused arrow becomes disabled at either end
+  const focused = document.activeElement;
+  btnPrev.disabled = current === 0;
+  btnNext.disabled = current === TOTAL - 1;
+  if (focused === btnPrev && btnPrev.disabled) btnNext.focus();
+  if (focused === btnNext && btnNext.disabled) btnPrev.focus();
+  // only the visible slide is reachable by Tab / screen readers
+  slides.forEach((slide, i) => { slide.inert = i !== current; });
+  if (location.hash !== `#${current + 1}`) history.replaceState(null, '', `#${current + 1}`);
+}
+
+function goTo(index) {
+  current = Math.max(0, Math.min(TOTAL - 1, index));
   update();
 }
 
+function go(dir) { goTo(current + dir); }
+
+btnPrev.addEventListener('click', () => go(-1));
+btnNext.addEventListener('click', () => go(1));
+
+slides.forEach((slide, i) => {
+  slide.setAttribute('role', 'group');
+  slide.setAttribute('aria-roledescription', 'slide');
+  slide.setAttribute('aria-label', `${i + 1} z ${TOTAL}: ${slide.dataset.nav}`);
+});
+
+// Keyboard: ←/→ always switch slides; ↓/↑/Space switch only when the slide
+// has nothing more to scroll in that direction (long slides on small screens).
+function isInteractive(el) {
+  return el.closest('a, button, input, select, textarea, [contenteditable]');
+}
 document.addEventListener('keydown', e => {
-  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') go(1);
-  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp') go(-1);
+  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (document.querySelector('dialog[open]')) return;
+  const slide = slides[current];
+  const atBottom = slide.scrollTop + slide.clientHeight >= slide.scrollHeight - 2;
+  const atTop = slide.scrollTop <= 0;
+  switch (e.key) {
+    case 'ArrowRight': case 'PageDown': go(1); break;
+    case 'ArrowLeft':  case 'PageUp':   go(-1); break;
+    case 'ArrowDown': if (!atBottom) return; go(1); break;
+    case 'ArrowUp':   if (!atTop) return; go(-1); break;
+    case ' ':
+      if (isInteractive(e.target) || !atBottom) return;
+      go(e.shiftKey ? -1 : 1); break;
+    case 'Home': goTo(0); break;
+    case 'End':  goTo(TOTAL - 1); break;
+    default: return;
+  }
+  e.preventDefault();
 });
 
-// Touch swipe
-let startX = 0;
-document.addEventListener('touchstart', e => startX = e.touches[0].clientX);
+// Touch swipe: horizontal gestures only, so vertical scrolling of a slide
+// and horizontal scrolling of the section nav keep working.
+let touchStart = null;
+document.addEventListener('touchstart', e => {
+  if (e.touches.length !== 1 || e.target.closest('.section-nav, dialog')) { touchStart = null; return; }
+  touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+}, { passive: true });
 document.addEventListener('touchend', e => {
-  const dx = e.changedTouches[0].clientX - startX;
-  if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+  if (!touchStart) return;
+  const dx = e.changedTouches[0].clientX - touchStart.x;
+  const dy = e.changedTouches[0].clientY - touchStart.y;
+  touchStart = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+}, { passive: true });
+
+// Deep link: #3 opens slide 3
+function slideFromHash() {
+  const n = parseInt(location.hash.slice(1), 10);
+  return Number.isInteger(n) ? n - 1 : null;
+}
+window.addEventListener('hashchange', () => {
+  const i = slideFromHash();
+  if (i !== null && i !== current) goTo(i);
+});
+const initial = slideFromHash();
+if (initial !== null) current = Math.max(0, Math.min(TOTAL - 1, initial));
+
+// Tooltips: open on hover, keyboard focus and click/tap;
+// close on Esc, click outside, or when the slide changes.
+const tipClosers = [];
+document.querySelectorAll('.tip').forEach(tip => {
+  const btn = tip.querySelector('.tip-btn');
+  const bubble = tip.querySelector('[role="tooltip"]');
+  let hover = false, focus = false, pinned = false, dismissed = false, pointerType = '';
+
+  function place() {
+    bubble.style.setProperty('--shift', '0px');
+    const r = bubble.getBoundingClientRect(), m = 8;
+    let shift = 0;
+    if (r.left < m) shift = m - r.left;
+    else if (r.right > window.innerWidth - m) shift = window.innerWidth - m - r.right;
+    bubble.style.setProperty('--shift', `${shift}px`);
+  }
+  function render() {
+    const open = !dismissed && (hover || focus || pinned);
+    tip.classList.toggle('is-open', open);
+    if (open) place();
+  }
+  tip.addEventListener('mouseenter', () => { hover = true; render(); });
+  tip.addEventListener('mouseleave', () => { hover = false; dismissed = false; render(); });
+  btn.addEventListener('pointerdown', e => { pointerType = e.pointerType; });
+  btn.addEventListener('focus', () => { focus = true; render(); });
+  btn.addEventListener('blur', () => { focus = pinned = dismissed = false; render(); });
+  btn.addEventListener('click', () => {
+    const isOpen = tip.classList.contains('is-open');
+    if (pointerType === 'mouse') { pinned = true; dismissed = false; }   // mouse: click keeps it open
+    else if (isOpen) { pinned = false; dismissed = true; }              // tap / Enter toggles
+    else { pinned = true; dismissed = false; }
+    pointerType = '';
+    render();
+  });
+  document.addEventListener('pointerdown', e => {
+    if (!tip.contains(e.target)) { hover = pinned = false; render(); }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && tip.classList.contains('is-open')) { dismissed = true; pinned = false; render(); }
+  });
+  window.addEventListener('resize', () => { if (tip.classList.contains('is-open')) place(); });
+  tipClosers.push(() => { hover = focus = pinned = dismissed = false; render(); });
 });
 
+// Lightbox: every phone screen can be opened enlarged (handy on mobile)
+const lightbox = document.getElementById('lightbox');
+const lbImg = lightbox.querySelector('img');
+const lbCaption = lightbox.querySelector('figcaption');
+let lbTrigger = null;
+document.querySelectorAll('.screens .photo-wrap img').forEach(img => {
+  const caption = img.closest('.card').querySelector('p')?.textContent.trim() || '';
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'zoom-btn';
+  img.replaceWith(btn);
+  btn.appendChild(img);
+  btn.insertAdjacentHTML('beforeend', '<span class="sr-only"> (zvětšit)</span>');
+  btn.addEventListener('click', () => {
+    lbTrigger = btn;
+    lbImg.src = img.currentSrc || img.src;
+    lbImg.alt = img.alt;
+    lbCaption.textContent = caption;
+    lightbox.showModal();
+  });
+});
+lightbox.querySelector('.lightbox-close').addEventListener('click', () => lightbox.close());
+// click on the backdrop (outside the picture) closes
+lightbox.addEventListener('click', e => { if (e.target === lightbox || e.target.tagName === 'FIGURE') lightbox.close(); });
+lightbox.addEventListener('close', () => { lbTrigger?.focus(); lbTrigger = null; });
+
+// first render without the slide animation
+slider.style.transition = 'none';
 update();
+syncNav(true);
+slider.getBoundingClientRect();
+slider.style.transition = '';
+// item widths change once the web font loads and on resize/rotation
+document.fonts?.ready.then(() => syncNav(true));
+window.addEventListener('resize', () => syncNav(true));
 </script>
 </body>
 </html>
