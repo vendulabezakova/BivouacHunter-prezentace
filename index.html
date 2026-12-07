@@ -637,8 +637,15 @@ function update() {
   slider.style.transform = `translateX(-${current * 100}%)`;
   document.getElementById('progress').style.width = `${((current + 1) / TOTAL) * 100}%`;
   document.getElementById('slideNum').textContent = `${current + 1} / ${TOTAL}`;
+  // don't lose keyboard focus when the focused arrow becomes disabled at either end
+  const focused = document.activeElement;
   btnPrev.disabled = current === 0;
   btnNext.disabled = current === TOTAL - 1;
+  if (focused === btnPrev && btnPrev.disabled) btnNext.focus();
+  if (focused === btnNext && btnNext.disabled) btnPrev.focus();
+  // only the visible slide is reachable by Tab / screen readers
+  slides.forEach((slide, i) => { slide.inert = i !== current; });
+  if (location.hash !== `#${current + 1}`) history.replaceState(null, '', `#${current + 1}`);
 }
 
 function goTo(index) {
@@ -651,20 +658,70 @@ function go(dir) { goTo(current + dir); }
 btnPrev.addEventListener('click', () => go(-1));
 btnNext.addEventListener('click', () => go(1));
 
+slides.forEach((slide, i) => {
+  slide.setAttribute('role', 'group');
+  slide.setAttribute('aria-roledescription', 'slide');
+  slide.setAttribute('aria-label', `${i + 1} z ${TOTAL}: ${slide.dataset.nav}`);
+});
+
+// Keyboard: ←/→ always switch slides; ↓/↑/Space switch only when the slide
+// has nothing more to scroll in that direction (long slides on small screens).
+function isInteractive(el) {
+  return el.closest('a, button, input, select, textarea, [contenteditable]');
+}
 document.addEventListener('keydown', e => {
-  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') go(1);
-  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp') go(-1);
+  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (document.querySelector('dialog[open]')) return;
+  const slide = slides[current];
+  const atBottom = slide.scrollTop + slide.clientHeight >= slide.scrollHeight - 2;
+  const atTop = slide.scrollTop <= 0;
+  switch (e.key) {
+    case 'ArrowRight': case 'PageDown': go(1); break;
+    case 'ArrowLeft':  case 'PageUp':   go(-1); break;
+    case 'ArrowDown': if (!atBottom) return; go(1); break;
+    case 'ArrowUp':   if (!atTop) return; go(-1); break;
+    case ' ':
+      if (isInteractive(e.target) || !atBottom) return;
+      go(e.shiftKey ? -1 : 1); break;
+    case 'Home': goTo(0); break;
+    case 'End':  goTo(TOTAL - 1); break;
+    default: return;
+  }
+  e.preventDefault();
 });
 
-// Touch swipe
-let startX = 0;
-document.addEventListener('touchstart', e => startX = e.touches[0].clientX);
+// Touch swipe: horizontal gestures only, so vertical scrolling of a slide
+// and horizontal scrolling of the section nav keep working.
+let touchStart = null;
+document.addEventListener('touchstart', e => {
+  if (e.touches.length !== 1 || e.target.closest('.section-nav, dialog')) { touchStart = null; return; }
+  touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+}, { passive: true });
 document.addEventListener('touchend', e => {
-  const dx = e.changedTouches[0].clientX - startX;
-  if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
-});
+  if (!touchStart) return;
+  const dx = e.changedTouches[0].clientX - touchStart.x;
+  const dy = e.changedTouches[0].clientY - touchStart.y;
+  touchStart = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+}, { passive: true });
 
+// Deep link: #3 opens slide 3
+function slideFromHash() {
+  const n = parseInt(location.hash.slice(1), 10);
+  return Number.isInteger(n) ? n - 1 : null;
+}
+window.addEventListener('hashchange', () => {
+  const i = slideFromHash();
+  if (i !== null && i !== current) goTo(i);
+});
+const initial = slideFromHash();
+if (initial !== null) current = Math.max(0, Math.min(TOTAL - 1, initial));
+
+// first render without the slide animation
+slider.style.transition = 'none';
 update();
+slider.getBoundingClientRect();
+slider.style.transition = '';
 </script>
 </body>
 </html>
