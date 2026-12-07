@@ -219,7 +219,7 @@ strong { color: var(--text); }
 /* ── LIST ── */
 .bullet-list { list-style: none; display: flex; flex-direction: column; gap: .7rem; }
 .bullet-list li { display: flex; gap: .8rem; align-items: flex-start; font-size: clamp(.85rem, 1.4vw, 1rem); color: var(--text-dim); }
-.bullet-list li::before { content: '→'; color: var(--emerald); flex-shrink: 0; margin-top: .1rem; }
+.bullet-list li::before { content: '→'; content: '→' / ''; color: var(--emerald); flex-shrink: 0; margin-top: .1rem; }
 
 /* ── SECTION LABEL ── */
 .section-label {
@@ -298,7 +298,7 @@ strong { color: var(--text); }
   <!-- ══ SLIDE 1: TITULNÍ ══ -->
 <div class="slide" data-nav="Úvod" style="position:relative">
   <div style="position:absolute;inset:0;overflow:hidden">
-    <img src="images/pexels-rivage-31505120.jpg" style="width:100%;height:100%;object-fit:cover;opacity:.25">
+    <img src="images/pexels-rivage-31505120.jpg" alt="" style="width:100%;height:100%;object-fit:cover;opacity:.25">
     <div style="position:absolute;inset:0;background:#1220199a"></div>
   </div>
   <div class="slide-inner slide-inner--center" style="position:relative;z-index:2">
@@ -319,7 +319,7 @@ strong { color: var(--text); }
         <p style="font-size:1.1rem;margin-top:1.5rem">Říkala jsem si, že musí existovat appka, která tohle řeší. Neexistovala. <strong>Tak jsem se do ní pustila.</strong></p>
       </div>
       <div class="side-photo">
-        <img src="images/bivak.jpg" style="opacity:.75">
+        <img src="images/bivak.jpg" alt="Nocležiště v lese: spacák v bivakovacím vaku na holé zemi, batoh opřený o břízu, trekové hole a oblečení sušící se na stromě" style="opacity:.75">
       </div>
     </div>
   </div>
@@ -336,7 +336,7 @@ strong { color: var(--text); }
         <div class="stat"><span class="stat-num">4.2/5</span><span class="stat-label">priorita: odlehlost</span></div>
       </div>
       <div style="text-align:center;margin-top:2rem">
-        <img src="images/dashboard-qr-code.png?v=3" class="qr">
+        <img src="images/dashboard-qr-code.png?v=3" class="qr" alt="QR kód: dashboard s živými daty z dotazníku">
         <p style="font-size:.78rem;margin-top:.6rem;color:var(--text-dim)">Živá data z dotazníku</p>
       </div>
     </div>
@@ -427,7 +427,7 @@ strong { color: var(--text); }
         </ul>
       </div>
       <div class="side-photo">
-        <img src="images/bivak-3.jpg">
+        <img src="images/bivak-3.jpg" alt="Večeře na skále při západu slunce: karimatka, jídlo v alobalu a termoska, v pozadí smrkový les">
       </div>
     </div>
   </div>
@@ -440,19 +440,19 @@ strong { color: var(--text); }
       <div class="three-col screens" style="margin-top:2rem">
         <div class="card" style="text-align:center">
           <div class="photo-wrap" style="aspect-ratio:9/16">
-            <img src="images/wireframe-onboarding.png" alt="Onboarding wireframe" class="slide-photo">
+            <img src="images/wireframe-onboarding.png" alt="Wireframe onboardingu: nadpis „Najdi své místo pod hvězdami“, tři výhody (spoty z terénu, počasí v místě, offline přístup) a tlačítko Začít zdarma" class="slide-photo">
           </div>
           <p style="margin-top:.8rem;font-size:.85rem">Onboarding</p>
         </div>
         <div class="card" style="text-align:center">
           <div class="photo-wrap" style="aspect-ratio:9/16">
-            <img src="images/wireframe-mapa.png" alt="Mapa wireframe" class="slide-photo">
+            <img src="images/wireframe-mapa.png" alt="Wireframe mapy: turistická mapa s barevnými značkami spotů, tlačítka Vrstvy a SOS, dole filtry (sklon, orientace, od pěšiny, pramen, přístřešek, podmínky bivaku)" class="slide-photo">
           </div>
           <p style="margin-top:.8rem;font-size:.85rem">Mapa + filtr dole pro palec</p>
         </div>
         <div class="card" style="text-align:center">
           <div class="photo-wrap" style="aspect-ratio:9/16">
-            <img src="images/wireframe-detail-mista.png" alt="Detail spotu wireframe" class="slide-photo">
+            <img src="images/wireframe-detail-mista.png" alt="Wireframe detailu spotu: souřadnice, nadmořská výška, sklon, orientace svahu, vzdálenost od pěšiny a pramene, hodinová předpověď počasí, podmínky bivaku a tlačítka Uložit a Navštíveno" class="slide-photo">
           </div>
           <p style="margin-top:.8rem;font-size:.85rem">Detail spotu</p>
         </div>
@@ -495,19 +495,19 @@ strong { color: var(--text); }
       <div class="three-col screens">
         <div class="card" style="text-align:center">
           <div class="photo-wrap" style="aspect-ratio:9/16">
-            <img src="images/appka-onboarding.png" alt="Onboarding appka" class="slide-photo">
+            <img src="images/appka-onboarding.png" alt="Screenshot appky, onboarding: tmavá fotka hor, nadpis „Najdi své místo pod hvězdami.“, tři výhody a oranžové tlačítko Začít zdarma" class="slide-photo">
           </div>
           <p style="margin-top:.8rem;font-size:.85rem">Onboarding</p>
         </div>
         <div class="card" style="text-align:center">
           <div class="photo-wrap" style="aspect-ratio:9/16">
-            <img src="images/appka-mapa.png" alt="Mapa appka" class="slide-photo">
+            <img src="images/appka-mapa.png" alt="Screenshot appky, mapa: podklad Mapy.cz se zelenými kruhy spotů a otevřeným panelem filtrů (zdroj vody, přístřešek, od pěšiny, sklon, orientace svahu, podmínky bivaku)" class="slide-photo">
           </div>
           <p style="margin-top:.8rem;font-size:.85rem">Mapa + filtr</p>
         </div>
         <div class="card" style="text-align:center">
           <div class="photo-wrap" style="aspect-ratio:9/16">
-            <img src="images/appka-detail-mista.png" alt="Detail spotu appka" class="slide-photo">
+            <img src="images/appka-detail-mista.png" alt="Screenshot appky, detail spotu: skóre Ideální, nadmořská výška, sklon, orientace, vzdálenost od pěšiny a pramene a podmínky bivaku v CHKO Jeseníky" class="slide-photo">
           </div>
           <p style="margin-top:.8rem;font-size:.85rem">Detail spotu + legislativa</p>
         </div>
@@ -558,28 +558,28 @@ strong { color: var(--text); }
         <h2>Děkuji za pozornost.</h2>
         <hr class="divider" style="margin:2rem auto;max-width:200px">
         <div class="card contact-card">
-          <div style="width:72px;height:72px;border-radius:50%;background:var(--emerald-dim);border:2px solid rgba(46,204,122,.3);background-image:url('images/vbezakova.png');background-size:cover;background-position:center;flex-shrink:0"></div>
+          <div role="img" aria-label="Portrétní fotka Venduly Bezákové" style="width:72px;height:72px;border-radius:50%;background:var(--emerald-dim);border:2px solid rgba(46,204,122,.3);background-image:url('images/vbezakova.png');background-size:cover;background-position:center;flex-shrink:0"></div>
           <div style="text-align:left">
             <p style="color:var(--text);font-weight:600;font-size:1.1rem;margin:0">Vendula Bezáková</p>
             <p style="font-family:var(--mono);font-size:.8rem;color:var(--emerald);margin:.2rem 0 .8rem">webmaster</p>
             <div class="contact-links">
               <a href="https://github.com/vendulabezakova" target="_blank" style="display:flex;align-items:center;gap:.4rem;text-decoration:none;color:var(--text-dim);font-size:.85rem">
-                <img src="images/github-svgrepo-com.svg" style="width:18px;height:18px;filter:invert(60%) sepia(50%) saturate(400%) hue-rotate(100deg) brightness(110%)">
+                <img src="images/github-svgrepo-com.svg" alt="" style="width:18px;height:18px;filter:invert(60%) sepia(50%) saturate(400%) hue-rotate(100deg) brightness(110%)">
                 @vendulabezakova
               </a>
               <a href="https://www.linkedin.com/in/vendulabezakova" target="_blank" style="display:flex;align-items:center;gap:.4rem;text-decoration:none;color:var(--text-dim);font-size:.85rem">
-                <img src="images/linkedin-svgrepo-com.svg" style="width:18px;height:18px;filter:invert(60%) sepia(50%) saturate(400%) hue-rotate(100deg) brightness(110%)">
+                <img src="images/linkedin-svgrepo-com.svg" alt="" style="width:18px;height:18px;filter:invert(60%) sepia(50%) saturate(400%) hue-rotate(100deg) brightness(110%)">
                 Vendula Bezáková
               </a>
               <a href="https://www.instagram.com/phantasmagoria6/" target="_blank" style="display:flex;align-items:center;gap:.4rem;text-decoration:none;color:var(--text-dim);font-size:.85rem">
-                <img src="images/instagram-svgrepo-com.svg" style="width:18px;height:18px;filter:invert(60%) sepia(50%) saturate(400%) hue-rotate(100deg) brightness(110%)">
+                <img src="images/instagram-svgrepo-com.svg" alt="" style="width:18px;height:18px;filter:invert(60%) sepia(50%) saturate(400%) hue-rotate(100deg) brightness(110%)">
                 @phantasmagoria6
               </a>
             </div>
           </div>
         </div>
         <div style="text-align:center;margin-top:.5rem">
-          <img src="images/dotaznik-qr-code.png?v=2" class="qr">
+          <img src="images/dotaznik-qr-code.png?v=2" class="qr" alt="QR kód: dotazník">
           <p style="font-size:.75rem;margin-top:.5rem;color:var(--text-dim)">Vyplň dotazník</p>
         </div>
       </div>
